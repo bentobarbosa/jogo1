@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: farm-simulator
+    env: static
+    staticPublishPath: .
+    buildCommand: ""
+    pullRequestPreviewsEnabled: true
