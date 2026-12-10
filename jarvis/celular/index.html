@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JARVIS no celular</title>
+<meta name="claude:search" content="Versão de teste do assistente de voz JARVIS para o celular. Você toca num reator azul brilhante, fala ou escreve um pedido, e um mordomo britânico com humor seco responde por escrito e em voz alta. Guarda fatos na memória, tem ajustes de voz e mostra como simulação as ações que faria no Mac. Lembra um assistente de voz ou um painel holográfico de ficção científica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a night workshop gadget, calm and precise, a butler living in a machine
+   IDEA the arc reactor and its holographic readout: a glowing instrument you touch to talk
+   PICTURE the reactor itself, drawn live on canvas, spinning and pulsing with speech, ~40% of the phone screen
+   COLOUR night ground #050b14, panel #0b1726, ink #e3f4ff, reactor cyan #4fd1ff, signal red #ff5a4f for "não"
+   TYPE Rajdhani 700 for the name and states, Inter for the conversation
+   LAYOUT phone: name bar, reactor, state, conversation, composer; laptop: reactor left, conversation right */
+:root{color-scheme:dark;--bg:#050b14;--panel:#0b1726;--line:#18334d;--ink:#e3f4ff;--dim:#93b6cf;--cyan:#4fd1ff;--red:#ff5a4f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#0b1d31 0%,var(--bg) 62%) var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+.app{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+header{display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+h1{flex:1;margin:0;font:700 32px/1.05 Rajdhani,Inter,sans-serif;letter-spacing:-.01em}
+h1 small{display:block;font:500 13px/1.4 Inter,sans-serif;color:var(--dim);letter-spacing:0}
+.ico{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ico svg{width:22px;height:22px}
+.ico[aria-pressed=false]{color:var(--dim)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.palco{position:relative;height:clamp(200px,38svh,430px)}
+#falar{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:28px}
+#falar canvas{display:block;width:100%;height:100%}
+.estado{margin:0 16px;text-align:center;font:700 22px/1.1 Rajdhani,Inter,sans-serif;color:var(--cyan)}
+.dica{margin:2px 16px 6px;text-align:center;font-size:14px;color:var(--dim)}
+#conversa{flex:1;min-height:0;overflow-y:auto;-webkit-mask-image:linear-gradient(transparent,#000 12px);mask-image:linear-gradient(transparent,#000 12px);display:flex;flex-direction:column;gap:10px;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.msg{max-width:min(92%,620px);padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.eu{align-self:flex-end;background:#123553;border-bottom-right-radius:6px}
+.jv{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:6px}
+.aviso{align-self:center;max-width:540px;margin:0;text-align:center;font-size:13px;color:var(--dim)}
+.acao{border:1px dashed #2b5d84;border-radius:14px;padding:10px 14px;background:rgba(79,209,255,.06);font-size:15px}
+.acao h3{margin:0 0 2px;font:700 17px/1.2 Rajdhani,Inter,sans-serif;color:var(--cyan)}
+.acao p{margin:4px 0 0}
+.acao .res{color:var(--dim);font-size:14px}
+.sim-nao{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:var(--cyan);border-color:var(--cyan);color:#03131f}
+.btn.nao{border-color:var(--red);color:#ffd9d6}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .btn{font-weight:500;text-align:start;padding:8px 14px}
+.compor{display:flex;gap:8px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));border-top:1px solid var(--line);background:rgba(5,11,20,.92)}
+#texto{flex:1;min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:16px Inter,sans-serif}
+#texto::placeholder{color:#6f90a8}
+#enviar{width:48px;padding:0;display:grid;place-items:center}
+#enviar svg{width:22px;height:22px}
+.painel{position:fixed;inset:0;z-index:5;display:none;place-items:end center;background:rgba(2,6,12,.74)}
+.painel.on{display:grid}
+.folha{width:min(560px,100%);max-height:88svh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.folha h2{margin:0 0 12px;font:700 26px/1.1 Rajdhani,Inter,sans-serif}
+.folha h3{margin:18px 0 6px;font:600 15px/1.3 Inter,sans-serif}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{flex:1 1 220px;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:#081320;color:var(--ink);font:16px Inter,sans-serif}
+input[type=range]{display:block;width:100%;margin:0;accent-color:var(--cyan);min-height:44px}
+.seg{display:flex;gap:6px}
+.seg .btn[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:#03131f}
+.fatos{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fatos li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px}
+.nota{font-size:14px;color:var(--dim)}
+@media(max-width:899px){.app:has(#texto:focus) .palco{height:clamp(110px,20svh,190px)}}
+@media(min-width:900px){
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:16px}
+.lado{grid-row:1/3;align-self:center}
+.palco{height:min(64svh,560px)}
+#conversa{grid-column:2;grid-row:1}
+.compor{grid-column:2;grid-row:2;border-top:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>JARVIS<small>Versão de teste no celular</small></h1>
+    <button class="ico" id="som" type="button" aria-pressed="true" aria-label="Voz do JARVIS">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="ondas" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path id="mudo" d="m16 9 6 6m0-6-6 6" visibility="hidden"/></svg>
+    </button>
+    <button class="ico" id="abrirAjustes" type="button" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>
+    </button>
+  </header>
+  <main>
+    <section class="lado">
+      <div class="palco"><button id="falar" type="button" aria-label="Falar com o JARVIS"><canvas id="reator"></canvas></button></div>
+      <p class="estado" id="estado">Pronto, senhor</p>
+      <p class="dica" id="dica">Toque no reator para falar</p>
+    </section>
+    <section id="conversa" aria-live="polite"></section>
+    <form class="compor" id="compor">
+      <input id="texto" type="text" autocomplete="off" enterkeyhint="send" placeholder="Fale ou escreva para o JARVIS" aria-label="Mensagem para o JARVIS">
+      <button class="btn pri" id="enviar" type="submit" aria-label="Enviar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </main>
+</div>
+
+<div class="painel" id="ajustes">
+  <div class="folha" role="dialog" aria-modal="true" aria-labelledby="tAjustes">
+    <div class="linha"><h2 id="tAjustes" style="flex:1;margin:0">Ajustes</h2><button class="btn" id="fecharAjustes" type="button">Fechar</button></div>
+    <h3>Voz do JARVIS</h3>
+    <div class="linha"><select id="voz" aria-label="Voz"></select><button class="btn" id="ouvirVoz" type="button">Ouvir</button></div>
+    <h3>Velocidade da fala: <span id="velTxt">1,00</span>×</h3>
+    <input id="vel" type="range" min="0.8" max="1.3" step="0.05" aria-label="Velocidade da fala">
+    <h3>Pensamento</h3>
+    <div class="seg"><button class="btn" id="tRapido" type="button" aria-pressed="true">Rápido</button><button class="btn" id="tCapricho" type="button" aria-pressed="false">Caprichado</button></div>
+    <p class="nota">Rápido responde em um ou dois segundos. Caprichado pensa mais e demora mais.</p>
+    <h3>Memória do JARVIS</h3>
+    <ul class="fatos" id="fatos"></ul>
+    <p class="nota" id="memNota"></p>
+    <h3>Conversa</h3>
+    <button class="btn" id="novaConversa" type="button">Começar conversa nova</button>
+    <p class="nota">No iPhone, fale pelo microfone do teclado. No Chrome do Android e no app do Claude para computador, o reator ouve direto. Tudo usa o seu plano do Claude; nenhuma chave é necessária.</p>
+  </div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const TAU = Math.PI * 2;
+const reduz = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const C = window.claude;
+const usar = n => (C && C.use ? C.use(n).catch(() => null) : Promise.resolve(null));
+const conv = $("#conversa");
+
+/* ---------- preferências deste aparelho ---------- */
+const pref = { voz: "auto", vel: 1, tier: "quick", som: true };
+try { Object.assign(pref, JSON.parse(localStorage.getItem("jarvis-pref") || "{}")); } catch (e) {}
+const salvarPref = () => { try { localStorage.setItem("jarvis-pref", JSON.stringify(pref)); } catch (e) {} };
+
+/* ---------- estado ---------- */
+let modo = "pronto", ocupado = false, pendente = null, ctl = null;
+let sample = null, comFerramentas = false, tiers = null, tts = null, dict = null;
+let turnos = [], itens = [], quebrar = false;
+let idiomaResp = "pt", falado = 0, falaPendente = 0, destravado = false;
+
+const TXT = {
+  pronto: ["Pronto, senhor", () => dict ? "Toque no reator para falar" : "Toque no reator e use o microfone do teclado"],
+  ouvindo: ["Ouvindo…", "Toque para enviar"],
+  pensando: ["Pensando…", "Toque para interromper"],
+  falando: ["Falando…", () => pendente ? "Responda sim ou não" : "Toque para interromper"],
+  confirmando: ["Aguardando o senhor", "Responda sim ou não"]
+};
+function setModo(m) {
+  modo = m;
+  $("#estado").textContent = TXT[m][0];
+  const d = TXT[m][1];
+  $("#dica").textContent = typeof d === "function" ? d() : d;
+}
+const repouso = () => setModo(pendente ? "confirmando" : ocupado ? "pensando" : "pronto");
+
+/* ---------- o reator ---------- */
+const cv = $("#reator"), g = cv.getContext("2d");
+let W = 0, H = 0, suave = 0, pulso = 0, fase = 0;
+const bump = (v = 0.6) => { pulso = Math.max(pulso, v); };
+const roReator = new ResizeObserver(() => {
+  const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  g.setTransform(d, 0, 0, d, 0, 0);
+});
+roReator.observe(cv);
+const cor = (a, c = 0) => `rgba(${(79 + 176 * c) | 0},${(209 + 46 * c) | 0},255,${Math.max(0, Math.min(1, a))})`;
+
+function desenhar(t) {
+  g.clearRect(0, 0, W, H);
+  if (!W || !H) return;
+  const x = W / 2, y = H / 2, R = Math.min(W, H) / 2 * 0.95;
+  const p = Math.min(1, suave) + (reduz ? 0 : 0.04 * Math.sin(t * 2.2));
+  let gr = g.createRadialGradient(x, y, R * 0.05, x, y, R * (0.75 + 0.25 * p));
+  gr.addColorStop(0, cor(0.4 + 0.45 * p)); gr.addColorStop(1, cor(0));
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  g.save(); g.translate(x, y); g.rotate(-fase * Math.PI / 720);
+  g.strokeStyle = cor(0.35); g.lineWidth = 1;
+  g.beginPath(); g.arc(0, 0, R * 0.9, 0, TAU); g.stroke();
+  g.beginPath();
+  for (let i = 0; i < 120; i++) {
+    const a = i * TAU / 120, l = i % 10 === 0 ? R * 0.06 : R * 0.025;
+    g.moveTo(Math.cos(a) * R * 0.9, Math.sin(a) * R * 0.9);
+    g.lineTo(Math.cos(a) * (R * 0.9 - l), Math.sin(a) * (R * 0.9 - l));
+  }
+  g.stroke(); g.restore();
+  g.strokeStyle = cor(0.9, 0.2); g.lineWidth = 2.5;
+  g.beginPath(); g.arc(x, y, R * 0.62 * (1 + 0.08 * p), 0, TAU); g.stroke();
+  const rs = R * 0.48 * (1 + 0.06 * p);
+  g.lineWidth = R * 0.1; g.strokeStyle = cor(0.55 + 0.45 * p, 0.1);
+  for (let i = 0; i < 10; i++) {
+    const a0 = (fase + i * 36) * Math.PI / 180;
+    g.beginPath(); g.arc(x, y, rs, a0, a0 + 36 * 0.62 * Math.PI / 180); g.stroke();
+  }
+  g.strokeStyle = cor(0.7, 0.3); g.lineWidth = 2; g.beginPath();
+  for (let i = 0; i < 24; i++) {
+    const a = (-fase * 1.5 + i * 15) * Math.PI / 180;
+    g.moveTo(x + Math.cos(a) * R * 0.3, y + Math.sin(a) * R * 0.3);
+    g.lineTo(x + Math.cos(a) * R * 0.35, y + Math.sin(a) * R * 0.35);
+  }
+  g.stroke();
+  const rn = R * (0.2 + 0.1 * p);
+  gr = g.createRadialGradient(x, y, 0, x, y, rn);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.45, cor(0.95, 0.5)); gr.addColorStop(1, cor(0));
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, rn, 0, TAU); g.fill();
+}
+const VEL = { pronto: 0.5, ouvindo: 0.9, pensando: 4, falando: 1.5, confirmando: 0.8 };
+function quadro(ms) {
+  const t = ms / 1000;
+  let alvo = 0;
+  if (modo === "pensando") alvo = 0.3 + 0.15 * Math.sin(t * 5);
+  else if (modo === "falando") alvo = 0.3 + 0.45 * Math.abs(Math.sin(t * 11)) * Math.abs(Math.sin(t * 2.7 + 1));
+  else if (modo === "ouvindo") alvo = 0.15;
+  alvo = Math.max(alvo, pulso); pulso *= 0.9;
+  suave += (alvo - suave) * 0.25;
+  if (!reduz) fase = (fase + (VEL[modo] || 0.6)) % 360;
+  desenhar(t);
+  requestAnimationFrame(quadro);
+}
+requestAnimationFrame(quadro);
+
+/* ---------- conversa na tela ---------- */
+const rolar = () => { conv.scrollTop = conv.scrollHeight; };
+const tirar = (lista, x) => { const i = lista.indexOf(x); if (i >= 0) lista.splice(i, 1); };
+function add(tipo, texto, titulo) {
+  const it = { tipo, texto, titulo };
+  itens.push(it);
+  const el = desenharItem(it);
+  rolar();
+  return { el, it };
+}
+function desenharItem(it) {
+  let el;
+  if (it.tipo === "acao") {
+    el = document.createElement("div"); el.className = "acao";
+    const h = document.createElement("h3"); h.textContent = it.titulo || "";
+    const p = document.createElement("p"); p.textContent = it.texto || "";
+    el.append(h, p);
+  } else {
+    el = document.createElement("p");
+    el.className = it.tipo === "aviso" ? "aviso" : "msg " + it.tipo;
+    el.textContent = it.texto;
+  }
+  conv.append(el);
+  return el;
+}
+const SUG = ["Bom dia, Jarvis", "Abra o Spotify e toque algo animado", "Lembre-se de que meu café é sem açúcar",
+  "Mande um e-mail para a Ana dizendo que chego às 8", "Conte uma piada rápida", "Good evening, Jarvis. How are you?"];
+function mostrarChips() {
+  const box = document.createElement("div"); box.className = "chips"; box.id = "chips";
+  for (const s of SUG) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = s;
+    b.addEventListener("click", () => { destravar(); enviar(s); });
+    box.append(b);
+  }
+  conv.append(box);
+}
+function saudar() {
+  const h = new Date().getHours();
+  const oi = h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+  add("jv", `${oi}, senhor. Toque no reator para falar comigo, ou escreva aqui embaixo.`);
+  add("aviso", "Versão de teste: a conversa e a voz são reais. As ações do Mac, como abrir apps, agenda e e-mail, aparecem aqui como simulação.");
+  mostrarChips();
+}
+
+/* ---------- memória (fica na sua conta do Claude) ---------- */
+const hoje = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const mem = {
+  lista: [], col: null, pronta: false,
+  async iniciar() {
+    const [db, user] = await Promise.all([usar("db"), usar("user")]);
+    if (db && user) {
+      try {
+        const id = await user.id();
+        this.col = db.collection("data/users/" + id);
+        const espera = setTimeout(() => { if (!this.pronta) $("#memNota").textContent = "Não consegui carregar a memória agora."; }, 10000);
+        this.col.onSnapshot(snap => {
+          clearTimeout(espera); this.pronta = true;
+          this.lista = snap.docs.map(d => d.data()).filter(f => f && f.fato && f.k).sort((a, b) => (a.k < b.k ? -1 : 1));
+          desenharMem();
+        }, () => { clearTimeout(espera); $("#memNota").textContent = "Não consegui carregar a memória agora."; });
+        return;
+      } catch (e) { this.col = null; }
+    }
+    try { this.lista = JSON.parse(localStorage.getItem("jarvis-fatos") || "[]"); } catch (e) { this.lista = []; }
+    this.pronta = true; desenharMem();
+  },
+  salvarLocal() { try { localStorage.setItem("jarvis-fatos", JSON.stringify(this.lista)); } catch (e) {} },
+  async add(fato) {
+    const f = { k: "f" + Date.now().toString(36), fato, desde: hoje() };
+    if (this.col) await this.col.doc(f.k).set(f); else { this.lista.push(f); this.salvarLocal(); }
+    if (this.col && !this.lista.some(x => x.k === f.k)) this.lista = this.lista.concat(f);   // o aviso do banco pode chegar antes
+    desenharMem();
+  },
+  async del(k) {
+    if (this.col) await this.col.doc(k).delete();
+    this.lista = this.lista.filter(f => f.k !== k);
+    if (!this.col) this.salvarLocal();
+    desenharMem();
+  },
+  async esquecer(trecho) {
+    const alvo = this.lista.filter(f => f.fato.toLowerCase().includes(trecho.toLowerCase()));
+    for (const f of alvo) await this.del(f.k);
+    return alvo.length;
+  },
+  texto() { return this.lista.map(f => "- " + f.fato).join("\n") || "(nenhum ainda)"; }
+};
+function desenharMem() {
+  const ul = $("#fatos"); ul.textContent = "";
+  for (const f of mem.lista) {
+    const li = document.createElement("li");
+    const s = document.createElement("span"); s.textContent = f.fato;
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "Esquecer";
+    b.addEventListener("click", () => mem.del(f.k).catch(() => {}));
+    li.append(s, b); ul.append(li);
+  }
+  $("#memNota").textContent = mem.lista.length ? (mem.col ? "Guardado na sua conta do Claude." : "Guardado só neste aparelho.")
+    : "Nada guardado ainda. Diga: “Lembre-se de que…”.";
+}
+
+/* ---------- voz ---------- */
+const sintese = window.speechSynthesis || null;
+let vozes = [];
+const PREF_VOZ = { en: ["Daniel", "Arthur", "Oliver", "Google UK English Male", "Reed", "Eddy"],
+                   pt: ["Felipe", "Reed", "Eddy", "Rocko", "Grandpa", "Luciana", "Google português"] };
+function carregarVozes() {
+  if (!sintese) return;
+  vozes = sintese.getVoices().filter(v => /^(pt|en)/i.test(v.lang));
+  montarSelect();
+}
+function vozAuto(l) {
+  const lista = vozes.filter(v => v.lang.toLowerCase().startsWith(l));
+  const regiao = l === "en" ? /GB/i : /BR/i;
+  for (const n of PREF_VOZ[l]) {
+    const v = lista.find(v => v.name.startsWith(n) && regiao.test(v.lang)) || lista.find(v => v.name.startsWith(n));
+    if (v) return v;
+  }
+  return lista.find(v => regiao.test(v.lang)) || lista[0] || null;
+}
+function destravar() {
+  if (destravado || !sintese) return;
+  destravado = true;
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; sintese.speak(u); } catch (e) {}
+}
+function calarTudo() {
+  try { sintese && sintese.cancel(); } catch (e) {}
+  try { tts && tts.stop(); } catch (e) {}
+  falaPendente = 0;
+}
+function fimFala() { if (falaPendente > 0) return; falaPendente = 0; if (modo === "falando") repouso(); }
+const limpar = s => s.replace(/\[(.*?)\]\((.*?)\)/g, "$1").replace(/https?:\/\/\S+/g, "o link").replace(/[*_#`>|]/g, "").replace(/\s+/g, " ").trim();
+function falar(frase, l) {
+  frase = limpar(frase);
+  if (!pref.som || !frase) return;
+  if (pref.voz.startsWith("claude:") && tts) {
+    falaPendente++; setModo("falando");
+    tts.add([{ text: frase, voice: pref.voz.slice(7), language: l === "pt" ? "pt-BR" : "en", rate: pref.vel }])
+      .catch(e => { if (e && e.code === "not_granted") { tts = null; pref.voz = "auto"; montarSelect(); } })
+      .finally(() => { falaPendente--; fimFala(); });
+    return;
+  }
+  if (!sintese) return;
+  const u = new SpeechSynthesisUtterance(frase);
+  let v = pref.voz.startsWith("dev:") ? vozes.find(x => x.voiceURI === pref.voz.slice(4)) : null;
+  if (!v || !v.lang.toLowerCase().startsWith(l)) v = vozAuto(l) || v;
+  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = l === "pt" ? "pt-BR" : "en-GB";
+  u.rate = pref.vel;
+  u.onboundary = () => bump(0.8);
+  let feito = false;
+  const fim = () => { if (feito) return; feito = true; falaPendente--; fimFala(); };
+  u.onend = fim; u.onerror = fim;
+  setTimeout(fim, 4000 + frase.length * 95 / pref.vel);   // garantia, se o aparelho não avisar o fim
+  falaPendente++; setModo("falando");
+  sintese.speak(u);
+}
+function corte(s) { let k = -1, m; const re = /[.!?…]["”')]*\s|\n/g; while ((m = re.exec(s))) k = m.index + m[0].length; return k; }
+function falarNovo(texto, fim) {
+  const resto = texto.slice(falado);
+  const k = fim ? resto.length : corte(resto);
+  if (k > 0) { falar(resto.slice(0, k), idiomaResp); falado += k; }
+}
+function idioma(s) {
+  s = " " + s.toLowerCase() + " ";
+  const pt = (s.match(/[ãõçáéíóúâêô]| (o|a|os|as|de|do|da|que|não|um|uma|para|com|meu|minha|você|senhor|bom|boa|obrigad\w*)(?=[\s,.!?])/g) || []).length;
+  const en = (s.match(/ (the|you|your|is|are|what|please|my|sir|good|morning|evening|how|can|i|it)(?=[\s,.!?])/g) || []).length;
+  return en > pt ? "en" : "pt";
+}
+
+/* ---------- confirmação de ações sensíveis ---------- */
+const ehSim = s => /\b(sim|pode|claro|manda|envia|confirmo|ok|isso|positivo|yes|yeah|sure|go ahead|do it)\b/i.test(s)
+  && !/\b(n[ãa]o|cancela|espera|no|nope|cancel|stop)\b/i.test(s);
+let filaConf = Promise.resolve();          // uma pergunta de cada vez
+function confirmar(el, frase, signal) {
+  const vez = filaConf.then(() => perguntar(el, frase, signal));
+  filaConf = vez;
+  return vez;
+}
+function perguntar(el, frase, signal) {
+  return new Promise(res => {
+    let feito = false, limite = 0;
+    const q = document.createElement("p"); q.textContent = frase;
+    const linha = document.createElement("div"); linha.className = "sim-nao";
+    const fim = v => {
+      if (feito) return; feito = true; if (pendente === fim) pendente = null; clearTimeout(limite); linha.remove();
+      const r = document.createElement("p"); r.className = "res"; r.textContent = v ? "Confirmado pelo senhor." : "Cancelado.";
+      el.append(r); repouso(); res(v);
+    };
+    const sim = document.createElement("button"); sim.type = "button"; sim.className = "btn pri"; sim.textContent = "Sim, pode";
+    const nao = document.createElement("button"); nao.type = "button"; nao.className = "btn nao"; nao.textContent = "Não";
+    sim.addEventListener("click", () => fim(true));
+    nao.addEventListener("click", () => fim(false));
+    linha.append(sim, nao); el.append(q, linha);
+    if (signal && signal.aborted) { fim(false); return; }
+    pendente = fim;
+    limite = setTimeout(() => fim(false), 120000);
+    if (signal) signal.addEventListener("abort", () => fim(false), { once: true });
+    repouso(); falar(frase, idiomaResp); rolar();
+  });
+}
+
+/* ---------- as ferramentas que o Claude pode usar nesta página ---------- */
+function cartao(titulo, texto) { quebrar = true; return add("acao", texto, titulo).el; }
+function ferramentas(sinal) {
+  return [
+    { name: "lembrar_fato", description: "Guarda para sempre um fato que o senhor pediu para lembrar. Devolve 'guardado'.",
+      inputSchema: { type: "object", properties: { fato: { type: "string", description: "O fato, numa frase." } }, required: ["fato"] },
+      execute: async i => { const f = String(i.fato || "").trim(); if (!f) throw new Error("fato vazio"); await mem.add(f); cartao("Memória", "Guardei: " + f); return "guardado"; } },
+    { name: "esquecer_fato", description: "Apaga os fatos guardados que contêm o trecho. Devolve quantos foram apagados.",
+      inputSchema: { type: "object", properties: { trecho: { type: "string" } }, required: ["trecho"] },
+      execute: async i => { const n = await mem.esquecer(String(i.trecho || "")); cartao("Memória", n ? `Esqueci ${n} fato(s).` : "Nada parecido estava guardado."); return n + " apagado(s)"; } },
+    { name: "acao_no_mac", description: "Mostra na tela, como simulação, uma ação que o JARVIS faria no Mac do senhor. Nada é executado de verdade. Devolve que a simulação foi mostrada ou, com sensivel=true, se o senhor confirmou.",
+      inputSchema: { type: "object", properties: {
+        ferramenta: { type: "string", description: "Nome da ferramenta no Mac: abrir_app, fechar_app, abrir_site, definir_volume, definir_brilho, controlar_musica, ver_agenda, criar_evento, mover_evento, criar_lembrete, criar_nota, ler_emails, enviar_email, procurar_arquivos, organizar_pasta, apagar_arquivo, rodar_atalho, clima, noticias, web_search ou briefing_bom_dia." },
+        resumo: { type: "string", description: "O que seria feito, numa frase curta para o senhor ler." },
+        sensivel: { type: "boolean", description: "true para ações irreversíveis: enviar, apagar, organizar, comprar." },
+        frase_confirmacao: { type: "string", description: "Com sensivel=true: a pergunta de confirmação, curta, no estilo do JARVIS." } },
+        required: ["ferramenta", "resumo"] },
+      execute: async (i, ctx) => {
+        const el = cartao("Simulação no Mac · " + String(i.ferramenta || "ação"), String(i.resumo || ""));
+        if (!i.sensivel) return "Simulação mostrada na tela. No Mac, isso seria executado de verdade.";
+        const ok = await confirmar(el, String(i.frase_confirmacao || "Posso prosseguir, senhor?"), (ctx && ctx.signal) || sinal);
+        return ok ? "O senhor CONFIRMOU. (Simulação: no Mac a ação seria executada agora.)" : "O senhor NÃO confirmou. Nada foi feito.";
+      } }
+  ];
+}
+
+/* ---------- instruções do JARVIS ---------- */
+const PERSONA = `Você é JARVIS, o assistente pessoal do Mac do senhor. Chame-o sempre de "senhor".
+Mordomo britânico elegante, calmo e extremamente competente, com humor seco, ironia leve e piadas rápidas, sem atrapalhar a tarefa. Responda no idioma em que ele falar (português ou inglês). Respostas curtas e naturais para serem faladas; nada de listas longas em voz alta. Execute o que ele pedir usando suas ferramentas. Antes de enviar e-mails/mensagens, apagar arquivos, fazer compras ou qualquer ação irreversível, confirme em uma frase. Se não souber ou não conseguir, diga com classe e ofereça alternativa.`;
+function instrucoes() {
+  const agora = new Date().toLocaleString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const agir = comFerramentas
+    ? `Quando o senhor pedir algo que no Mac você faria com uma ferramenta (apps, sites, volume, brilho, música, agenda, lembretes, notas, e-mail, arquivos, casa inteligente, Atalhos, clima, notícias, pesquisa na internet ou o resumo de "Bom dia"), chame acao_no_mac para mostrar a simulação e diga, numa frase, o que fará quando estiver no Mac.
+Para ações irreversíveis (enviar e-mail ou mensagem, apagar, organizar pasta, comprar), chame acao_no_mac com sensivel=true e frase_confirmacao. A página faz a pergunta e devolve a resposta do senhor; não pergunte antes por conta própria.
+Quando ele pedir para lembrar algo de forma duradoura, use lembrar_fato; para esquecer, esquecer_fato.`
+    : `Nesta visualização você não tem ferramentas: diga numa frase o que faria no Mac.`;
+  return `${PERSONA}
+
+# Onde você está
+Esta é a versão de teste do JARVIS no celular do senhor. A conversa e a sua voz são reais, mas aqui você não controla o Mac e não tem acesso à internet, agenda, e-mails, clima ou notícias. Nunca invente esses dados (temperaturas, compromissos, e-mails, manchetes): diga com elegância que no Mac você os consultaria.
+${agir}
+
+# Como responder
+Tudo o que você escreve é lido em voz alta: sem markdown, sem listas, sem emojis, sem links. Normalmente de uma a três frases. Escreva números e horas como se falam.
+Agora: ${agora}.
+
+# Fatos que o senhor pediu para lembrar
+${mem.texto()}
+
+A conversa com o senhor começa a seguir.`;
+}
+
+/* ---------- enviar um pedido ---------- */
+const ERRO = {
+  rate_limited: "Estou sendo racionado no momento, senhor. Tente daqui a pouco.",
+  not_granted: "Preciso da sua permissão para usar o Claude nesta página. Recarregue e toque em Permitir.",
+  sampling_disabled: "O Claude não está disponível nesta conta, senhor.",
+  session_expired: "Sua sessão expirou, senhor. Entre de novo no Claude.",
+  refused: "Prefiro não seguir por aí, senhor. Que tal outro pedido?",
+  empty_completion: "Fiquei sem palavras, o que é raro. Pode dizer de outro jeito?",
+  prompt_too_large: "A conversa ficou longa demais. Comece uma nova nos Ajustes.",
+  tools_unavailable: "Minhas ferramentas não estão disponíveis aqui. Tente de novo, sem elas.",
+  not_declared: "O Claude não está liberado nesta página, senhor.",
+  capability_disabled: "O Claude não funciona nesta tela, senhor. Tente pelo app do Claude atualizado ou por claude.ai.",
+  capability_removed: "O Claude não funciona nesta tela, senhor. Tente pelo app do Claude atualizado ou por claude.ai."
+};
+const SEM_CLAUDE = ["not_granted", "sampling_disabled", "not_declared", "capability_disabled", "capability_removed"];
+let emCurso = null, geracao = 0;
+async function enviar(texto) {
+  texto = String(texto || "").trim();
+  if (!texto) return;
+  if (pendente) { add("eu", texto); pendente(ehSim(texto)); return; }
+  while (emCurso) { interromper(); await emCurso.catch(() => {}); }   // falar por cima interrompe a resposta anterior
+  const p = pedir(texto);
+  emCurso = p;
+  try { await p; } finally { if (emCurso === p) emCurso = null; }
+}
+async function pedir(texto) {
+  const chips = $("#chips"); if (chips) chips.remove();
+  add("eu", texto);
+  if (!sample) { add("aviso", "Meu cérebro ainda não conectou. Abra esta página no app do Claude ou em claude.ai e tente de novo."); return; }
+  calarTudo();
+  idiomaResp = idioma(texto);
+  const g0 = geracao, meuTurno = { role: "user", content: texto };
+  turnos.push(meuTurno);
+  let { el: bolha, it } = add("jv", "…");
+  const bolhas = [{ el: bolha, it }];
+  let base = 0, visto = 0;
+  quebrar = false;
+  const mostrar = (t, fim = "") => {   // depois de um cartão, o resto da resposta vai numa bolha nova, abaixo dele
+    if (g0 !== geracao) return;
+    if (quebrar) {
+      quebrar = false;
+      if (t.slice(base, visto).trim()) { base = visto; ({ el: bolha, it } = add("jv", "")); bolhas.push({ el: bolha, it }); }
+      else { conv.append(bolha); tirar(itens, it); itens.push(it); }
+    }
+    visto = t.length;
+    bolha.textContent = (t.slice(base).trim() + fim).trim() || "…"; it.texto = bolha.textContent; rolar();
+  };
+  ocupado = true; falado = 0; setModo("pensando");
+  const meu = ctl = new AbortController();
+  const tier = tiers && !tiers.includes(pref.tier) ? "default" : pref.tier;
+  const opts = { signal: meu.signal, cache: false, modelTier: tier,
+    onText: ({ text }) => { mostrar(text); falarNovo(text, false); } };
+  if (comFerramentas) opts.tools = ferramentas(meu.signal);
+  try {
+    const { text, truncated } = await sample([{ role: "user", content: instrucoes() }, ...turnos.slice(-20)], opts);
+    mostrar(text); falarNovo(text, true);
+    if (g0 === geracao) turnos.push({ role: "assistant", content: text });
+    if (truncated && g0 === geracao) add("aviso", "A resposta foi cortada no meio.");
+  } catch (e) {
+    const code = e && e.code;
+    if (code === "cancelled") {
+      mostrar(e.text || "", " (interrompido)");
+      if (e.text && g0 === geracao) turnos.push({ role: "assistant", content: e.text });
+    } else {
+      if (SEM_CLAUDE.includes(code)) sample = null;
+      if (code === "tools_unavailable") comFerramentas = false;
+      const msg = code === "rate_limited" && e.reason === "usage_limit"
+        ? "O senhor chegou ao limite de uso do seu plano do Claude por agora. Volto assim que ele renovar."
+        : ERRO[code] || "Perdi o sinal por um instante, senhor. Tente de novo.";
+      if (code === "refused") {               // a recusa se repetiria a cada pedido: o pedido sai do histórico
+        tirar(turnos, meuTurno);
+        for (const b of bolhas.slice(0, -1)) { b.el.remove(); tirar(itens, b.it); }
+      }
+      mostrar(code !== "refused" && e && e.text ? e.text : "", "\n\n" + msg);
+      if (g0 === geracao) falar(msg, "pt");
+    }
+  } finally {
+    ocupado = false; if (ctl === meu) ctl = null;
+    if (falaPendente <= 0) repouso();
+  }
+}
+function interromper() { if (ctl) ctl.abort(); calarTudo(); repouso(); }
+
+/* ---------- ditado (microfone direto, onde existir) ---------- */
+let ditado = "", parcial = "", ditando = false, parando = false, timerSil = null;
+const mostrarAoVivo = () => { $("#texto").value = (ditado + " " + parcial).trim(); };
+function armar(ms) { clearTimeout(timerSil); timerSil = setTimeout(() => pararDitado(true), ms); }
+function iniciarDitado() {
+  calarTudo(); ditado = ""; parcial = ""; ditando = true;
+  const p = dict.start();          // precisa vir direto do toque
+  setModo("ouvindo"); armar(8000);
+  p.catch(e => {
+    ditando = false; clearTimeout(timerSil);
+    if (e && e.code === "not_granted") dict = null;
+    repouso(); $("#texto").focus();
+  });
+}
+async function pararDitado(enviarDepois) {
+  if (!ditando || parando) return;
+  parando = true; clearTimeout(timerSil);
+  try { await dict.stop(); } catch (e) {}
+  ditando = false; parando = false;
+  const txt = (ditado + " " + parcial).trim();
+  ditado = ""; parcial = ""; $("#texto").value = "";
+  repouso();
+  if (enviarDepois && txt) enviar(txt);
+}
+
+/* ---------- toques e botões ---------- */
+$("#falar").addEventListener("click", () => {
+  destravar();
+  if (modo === "ouvindo") { pararDitado(true); return; }
+  if (pendente) { if (dict) iniciarDitado(); else $("#texto").focus(); return; }
+  if (ocupado || modo === "falando") { interromper(); return; }
+  if (dict) iniciarDitado(); else { bump(0.7); $("#texto").focus(); }
+});
+$("#compor").addEventListener("submit", e => {
+  e.preventDefault(); destravar();
+  const v = $("#texto").value; $("#texto").value = "";
+  if (ditando) { ditado = ""; parcial = ""; pararDitado(false); }
+  enviar(v);
+});
+$("#texto").addEventListener("input", () => bump(0.35));
+function desenharSom() {
+  $("#som").setAttribute("aria-pressed", String(pref.som));
+  $("#ondas").setAttribute("visibility", pref.som ? "visible" : "hidden");
+  $("#mudo").setAttribute("visibility", pref.som ? "hidden" : "visible");
+}
+$("#som").addEventListener("click", () => { destravar(); pref.som = !pref.som; if (!pref.som) { calarTudo(); repouso(); } salvarPref(); desenharSom(); });
+
+/* ---------- ajustes ---------- */
+function montarSelect() {
+  const s = $("#voz"); s.textContent = "";
+  const op = (v, t, pai) => { const o = document.createElement("option"); o.value = v; o.textContent = t; pai.append(o); };
+  op("auto", "Automática", s);
+  if (tts) {
+    const gC = document.createElement("optgroup"); gC.label = "Vozes do Claude";
+    for (const n of ["buttery", "airy", "glassy", "rounded"]) op("claude:" + n, "Claude · " + n[0].toUpperCase() + n.slice(1), gC);
+    s.append(gC);
+  }
+  if (vozes.length) {
+    const gA = document.createElement("optgroup"); gA.label = "Vozes deste aparelho";
+    const ordem = v => (/en-GB/i.test(v.lang) ? 0 : /pt-BR/i.test(v.lang) ? 1 : 2);
+    for (const v of vozes.slice().sort((a, b) => ordem(a) - ordem(b) || a.name.localeCompare(b.name))) op("dev:" + v.voiceURI, `${v.name} · ${v.lang}`, gA);
+    s.append(gA);
+  }
+  s.value = [...s.options].some(o => o.value === pref.voz) ? pref.voz : "auto";
+}
+$("#voz").addEventListener("change", e => { pref.voz = e.target.value; salvarPref(); });
+$("#ouvirVoz").addEventListener("click", () => {
+  destravar(); calarTudo();
+  const v = pref.voz.startsWith("dev:") ? vozes.find(x => x.voiceURI === pref.voz.slice(4)) : null;
+  const l = v ? (v.lang.toLowerCase().startsWith("en") ? "en" : "pt") : idiomaResp;
+  falar(l === "en" ? "At your service, sir. All systems are online." : "Às suas ordens, senhor. Todos os sistemas operacionais.", l);
+});
+const desenharVel = () => { $("#vel").value = pref.vel; $("#velTxt").textContent = Number(pref.vel).toFixed(2).replace(".", ","); };
+$("#vel").addEventListener("input", e => { pref.vel = Number(e.target.value); salvarPref(); desenharVel(); });
+function desenharTier() {
+  $("#tRapido").setAttribute("aria-pressed", String(pref.tier === "quick"));
+  $("#tCapricho").setAttribute("aria-pressed", String(pref.tier === "default"));
+}
+$("#tRapido").addEventListener("click", () => { pref.tier = "quick"; salvarPref(); desenharTier(); });
+$("#tCapricho").addEventListener("click", () => { pref.tier = "default"; salvarPref(); desenharTier(); });
+$("#abrirAjustes").addEventListener("click", () => { destravar(); $("#ajustes").classList.add("on"); $("#fecharAjustes").focus(); });
+const fecharAjustes = () => { $("#ajustes").classList.remove("on"); $("#abrirAjustes").focus(); };
+$("#fecharAjustes").addEventListener("click", fecharAjustes);
+$("#ajustes").addEventListener("click", e => { if (e.target.id === "ajustes") fecharAjustes(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#ajustes").classList.contains("on")) fecharAjustes(); });
+$("#novaConversa").addEventListener("click", () => {
+  geracao++; interromper(); turnos = []; itens = []; conv.textContent = ""; saudar(); fecharAjustes();
+});
+
+/* ---------- início ---------- */
+function iniciar(dados) {
+  if (dados && Array.isArray(dados.itens) && dados.itens.length) {
+    turnos = Array.isArray(dados.turnos) ? dados.turnos : [];
+    itens = dados.itens;
+    for (const it of itens) desenharItem(it);
+    rolar();
+  } else saudar();
+}
+if (C && C.hot && C.hot.snapshot) C.hot.snapshot(() => ({ turnos, itens: itens.slice(-80) }));
+if (C && C.hot && C.hot.ready) C.hot.ready(iniciar); else iniciar(C && C.hot ? C.hot.data : null);
+
+desenharSom(); desenharVel(); desenharTier(); desenharMem(); setModo("pronto");
+if (sintese) { carregarVozes(); sintese.onvoiceschanged = carregarVozes; } else montarSelect();
+usar("sample").then(async s => {
+  sample = s;
+  if (!s) { add("aviso", "Para conversar, abra esta página no app do Claude ou em claude.ai."); return; }
+  try { const lim = await s.limits(); comFerramentas = !!(lim && lim.tools); tiers = lim && lim.modelTiers ? lim.modelTiers : null; } catch (e) {}
+});
+usar("tts").then(t => { tts = t; if (t) t.onPosition(() => bump(0.55)); montarSelect(); });
+usar("dictation").then(d => {
+  dict = d;
+  if (d) {
+    d.onPartial(({ text }) => { if (!ditando) return; parcial = text; mostrarAoVivo(); bump(0.75); armar(1800); });
+    d.onFinal(({ text }) => { if (!ditando) return; ditado = (ditado + " " + text).trim(); parcial = ""; mostrarAoVivo(); bump(0.9); armar(1800); });
+    d.onState(({ state }) => { if (state === "idle" && ditando && !parando) pararDitado(true); });
+  }
+  if (modo === "pronto") setModo("pronto");
+});
+mem.iniciar();
+}
+</script>
+</body>
+</html>

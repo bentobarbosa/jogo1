@@ -23,6 +23,7 @@ britânico. Também dá para chamá-lo com **⌘ Command + ⇧ Shift + J**.
 8. [Como adicionar novos poderes](#8-como-adicionar-novos-poderes)
 9. [Enviar para o seu GitHub](#9-enviar-para-o-seu-github)
 10. [Problemas comuns](#10-problemas-comuns)
+11. [Versão de teste no celular](#11-versão-de-teste-no-celular)
 
 ---
 
@@ -329,3 +330,22 @@ Sem o `gh`: crie um repositório **vazio e privado** em https://github.com/new c
 | Erro de chave da Anthropic | Confira `testar.py chaves` e se há créditos em platform.claude.com → Billing. Se usa o login pelo navegador, rode `ant auth login` de novo. |
 
 Os registros completos ficam em `~/Library/Logs/Jarvis/jarvis.log`.
+
+---
+
+## 11. Versão de teste no celular
+
+A pasta `celular/` tem uma página (`celular/index.html`) publicada como artefato do Claude.
+Ela abre no app do Claude ou em claude.ai, no celular ou no computador, e serve para
+conversar com o JARVIS antes de instalar no Mac.
+
+- **A conversa é real.** Usa o seu plano do Claude, sem chave nenhuma. Na primeira mensagem
+  o Claude pede a sua permissão.
+- **Microfone:** no iPhone, toque no campo de texto e use o microfone do teclado. No Chrome
+  do Android (claude.ai) e no app do Claude para computador, toque no reator e fale.
+- **Voz:** em Ajustes, na própria página, escolha a voz do aparelho ou uma voz do Claude.
+  No iPhone, a voz britânica "Daniel" fica em Ajustes → Acessibilidade → Conteúdo Falado → Vozes → Inglês.
+- **Memória:** "Lembre-se de que…" guarda o fato na sua conta do Claude, visível só para você.
+- **Simulação:** abrir apps, agenda, e-mail, arquivos, casa, clima e notícias aparecem como cartões
+  "Simulação no Mac". Ações irreversíveis pedem confirmação, como no Mac. Nada é executado de verdade.
+- **Para mudar a página:** edite `celular/index.html` e peça ao Claude para publicar de novo.
