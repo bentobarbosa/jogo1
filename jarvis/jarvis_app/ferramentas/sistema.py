@@ -46,8 +46,11 @@ def definir_volume(nivel: int | None = None, mudo: bool | None = None) -> str:
 def definir_brilho(nivel: int) -> str:
     nivel = max(0, min(100, int(nivel)))
     if existe("brightness"):                 # brew install brightness (mais preciso)
-        comando("brightness", f"{nivel / 100:.2f}")
-        return f"Brilho em {nivel}%."
+        try:
+            comando("brightness", f"{nivel / 100:.2f}")
+            return f"Brilho em {nivel}%."
+        except RuntimeError:
+            pass                             # não funcionou neste Mac: usa as teclas
     # Plano B: aperta as teclas de brilho (precisa de permissão de Acessibilidade)
     passos = round(nivel / 100 * 16)
     applescript(

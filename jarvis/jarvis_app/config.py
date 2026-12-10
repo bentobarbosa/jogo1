@@ -49,9 +49,13 @@ ANTHROPIC_API_KEY = segredo("ANTHROPIC_API_KEY")
 PICOVOICE_ACCESS_KEY = segredo("PICOVOICE_ACCESS_KEY")
 ELEVENLABS_API_KEY = segredo("ELEVENLABS_API_KEY")
 
-# Disponibiliza a chave para o SDK da Anthropic, que a lê do ambiente
+# Disponibiliza a chave para o SDK da Anthropic, que a lê do ambiente.
+# Sem chave, removemos a variável: um valor VAZIO impediria o SDK de usar o
+# login feito com "ant auth login".
 if ANTHROPIC_API_KEY:
     os.environ["ANTHROPIC_API_KEY"] = ANTHROPIC_API_KEY
+else:
+    os.environ.pop("ANTHROPIC_API_KEY", None)
 
 ELEVENLABS_VOICE_ID = opcao("ELEVENLABS_VOICE_ID", "onwK4e9ZLuTAKqWW03F9")
 ELEVENLABS_MODEL = opcao("ELEVENLABS_MODEL", "eleven_multilingual_v2")

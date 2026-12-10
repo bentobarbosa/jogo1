@@ -64,7 +64,7 @@ Apagar sempre manda para a Lixeira, e ele só mexe em arquivos dentro da sua pas
 - Um Mac com macOS 13 (Ventura) ou mais novo. Funciona em Apple Silicon (M1/M2/M3/M4) e Intel.
 - Uns 2 GB livres (o modelo do Whisper ocupa ~500 MB).
 - Contas (todas têm cadastro gratuito; a Anthropic cobra pelo uso):
-  - **Anthropic** (o cérebro) — https://console.anthropic.com
+  - **Anthropic** (o cérebro) — https://platform.claude.com
   - **Picovoice** (palavra "Jarvis") — https://console.picovoice.ai
   - **ElevenLabs** (voz; opcional) — https://elevenlabs.io
 
@@ -80,9 +80,13 @@ Abra o app **Terminal** (⌘ Espaço, digite "Terminal", Enter) e rode um bloco 
 ```
 No fim, ele mostra 2 comandos em "Next steps" — copie e rode os dois.
 
-**3.2 — Instalar Python, Git e dois ajudantes opcionais**
+**3.2 — Instalar Python e Git**
 ```bash
-brew install python@3.12 git gh ical-buddy brightness
+brew install python@3.12 git
+```
+Opcional (se der erro aqui, pode ignorar; o JARVIS funciona sem eles):
+```bash
+brew install ical-buddy brightness
 ```
 (`ical-buddy` deixa a leitura da agenda mais completa; `brightness` deixa o ajuste de brilho preciso.)
 
@@ -104,17 +108,31 @@ Demora alguns minutos. No fim, ele cria o arquivo `.env`, onde vão as chaves.
 
 ## 4. As chaves (senhas das APIs)
 
-Abra o arquivo de chaves com: `open -e ~/jarvis/.env`
+**Anthropic (o cérebro)** — escolha um dos dois jeitos:
+
+1. **Login pelo navegador (mais simples):**
+   ```bash
+   brew install anthropics/tap/ant
+   ant auth login
+   ```
+   Aprove na página que abrir (dá para criar a conta ali mesmo). Não há chave para copiar:
+   deixe `ANTHROPIC_API_KEY` vazio no `.env`. Esse login vence depois de algumas semanas;
+   quando o JARVIS disser que a chave é inválida, rode `ant auth login` de novo.
+   Se você usa o Claude Code neste Mac e ele avisar que o login dele vai expirar,
+   rode `/login` nele antes de continuar (senão ele pode passar a usar este login e cobrar nele).
+2. **Chave de API (não vence):** platform.claude.com → **API Keys** → *Create Key*, e cole em
+   `ANTHROPIC_API_KEY` no `.env`.
+
+Nos dois casos, o uso da API é pago: coloque créditos em platform.claude.com → **Billing**.
+
+**As outras chaves** vão no arquivo `.env`. Abra-o com: `open -e ~/jarvis/.env`
 
 | Chave | Onde pegar |
 |---|---|
-| `ANTHROPIC_API_KEY` | console.anthropic.com → **API Keys** → *Create Key*. Coloque créditos em *Billing*. |
 | `PICOVOICE_ACCESS_KEY` | console.picovoice.ai → crie a conta → copie a **AccessKey** da página inicial. |
 | `ELEVENLABS_API_KEY` | elevenlabs.io → seu perfil (canto inferior esquerdo) → **API Keys**. Opcional. |
 
-> **Alternativa sem chave para a Anthropic:** instale a ferramenta `ant` da Anthropic e rode
-> `ant auth login` — entra pelo navegador, e o JARVIS usa esse login automaticamente.
-> Nesse caso deixe `ANTHROPIC_API_KEY` vazio.
+Cole cada chave logo depois do `=`, sem espaços e sem aspas, e salve com ⌘S.
 
 **A voz:** o padrão é a voz pré-pronta **"Daniel"** da biblioteca da ElevenLabs
 (masculina, britânica, grave; é uma voz da própria ElevenLabs, não um clone de ator).
@@ -308,6 +326,6 @@ Sem o `gh`: crie um repositório **vazio e privado** em https://github.com/new c
 | "Falta permissão de Automação" | Privacidade e Segurança → Automação → ligue o app. |
 | Voz robótica/em inglês falando português | Configure a ElevenLabs (item 4). |
 | Não inicia com o Mac | Veja `~/Library/Logs/Jarvis/erros.log`. Confira as permissões do Python (item 5). |
-| Erro de chave da Anthropic | Confira `testar.py chaves` e se há créditos em console.anthropic.com → Billing. |
+| Erro de chave da Anthropic | Confira `testar.py chaves` e se há créditos em platform.claude.com → Billing. Se usa o login pelo navegador, rode `ant auth login` de novo. |
 
 Os registros completos ficam em `~/Library/Logs/Jarvis/jarvis.log`.

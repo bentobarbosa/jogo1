@@ -106,6 +106,6 @@ def apagar_arquivo(caminho: str) -> str:
     _dentro_de_casa(p)
     if p == CASA or not p.exists():
         raise FileNotFoundError(f"Não encontrei {p}.")
-    applescript('on run argv\n tell application "Finder" to delete (POSIX file (item 1 of argv))\nend run',
-                str(p))
+    applescript('on run argv\n set alvo to (POSIX file (item 1 of argv)) as alias\n'
+                ' tell application "Finder" to delete alvo\nend run', str(p))
     return f"{p.name} foi para a Lixeira (dá para recuperar de lá)."

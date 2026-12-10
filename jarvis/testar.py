@@ -20,10 +20,14 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 
 
 def chaves():
+    from pathlib import Path
     from jarvis_app import config
     for nome in ("ANTHROPIC_API_KEY", "PICOVOICE_ACCESS_KEY", "ELEVENLABS_API_KEY"):
         valor = getattr(config, nome)
-        print(f"{nome:22} {'OK (…' + valor[-4:] + ')' if valor else 'FALTANDO'}")
+        situacao = "OK (…" + valor[-4:] + ")" if valor else "FALTANDO"
+        if nome == "ANTHROPIC_API_KEY" and not valor and (Path.home() / ".config" / "anthropic").exists():
+            situacao = "OK (login pelo navegador: ant auth login)"
+        print(f"{nome:22} {situacao}")
     print("ElevenLabs é opcional: sem ela, uso a voz Daniel do macOS.")
 
 
