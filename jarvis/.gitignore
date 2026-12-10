@@ -1,0 +1,15 @@
+# Segredos — NUNCA enviar para o GitHub
+.env
+*.env
+!.env.exemplo
+
+# Ambiente Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Arquivos gerados
+logs/
+*.wav
+.DS_Store
