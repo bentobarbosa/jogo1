@@ -1,7 +1,7 @@
 // A fuga: polícia, moedas, poderes, oficina, pontos e câmera
 import {T,FURO,LISO,QUEIMADO,Peca,FOSCO} from './geo.js';
 import {CARROS,CLASSES,CARTAS,MAPAS,PODERES} from './dados.js';
-import {D,salva} from './guarda.js';
+import {D,salva,teste} from './guarda.js';
 import {criaMapa,MAR,RUA,N,TL,M0,LADO} from './mapa.js';
 import {novoCarro,passo,bate} from './fisica.js';
 import {malhaCarro,geoCarro} from './modelos.js';
@@ -54,6 +54,7 @@ export function comeca(id=D.carro){
  const cen=mp.ruaTiles.filter(([i,j])=>Math.abs(i-N/2)<9&&Math.abs(j-N/2)<9&&mp.livre[j*N+i]&&mp.xs.includes(i)&&!mp.zs.includes(j)&&!mp.zs.includes(j-1)),[ci,cj]=escolhe(cen);
  const c=novoCarro({...s,turbo:0,vida:s.vi,vmax:s.vi,g:mp.te.g,x:M0+ci*TL+TL/2,z:M0+cj*TL+TL/2,a:0,vz:12});c.m=malhaCarro(id);cena.add(c.m);
  Object.assign(J,{modo:'corre',c,pol:[],civ:[],dest:[],moe:[],pod:[],hel:[],marcas:[],oleos:[],espinhos:[],foguetes:[],t:0,calor:0,estr:1,pontos:0,moedas:0,mult:1,nof:0,combo:1,ct:0,cart:{},preso:0,inv:1.5,escudo:0,ima:0,gig:0,lento:0,tremor:0,of:null,tOf:28,tPol:1,tCiv:0,tMoe:0,tPod:3,tBlq:14,tPassa:0,vidas:s.vidas||0,voaC:s.voa?1:0,naAgua:0,nitro:0,tAuto:{},est:{},campo:null,tCampo:0,morte:0,dim:1,esq:0,dirr:0});
+ if(teste&&D.ini)J.calor=TEMPOS[D.ini]+.1;
  for(let i=0;i<8;i++)civil(20,70);for(let i=0;i<4;i++)linhaMoeda(12,60);for(const[x,z]of mp.marMoedas){for(let i=0;i<14;i++){const a=i*.45;J.moe.push({x:x+Math.sin(a)*(i%2?5:3),z:z+Math.cos(a)*(i%2?5:3),fixo:1,v:5})}}
  for(const[x,z,a]of mp.estac)if(Math.random()<.7)civil(0,0,x,z,a);
  camera(1);avisa('hud')}

@@ -72,3 +72,5 @@ textarea{width:100%;font:500 16px Texto,sans-serif;border:3px solid var(--tin);b
 @media(orientation:landscape){#menu h1{font-size:clamp(46px,14vh,110px);position:absolute;left:calc(var(--sl) + 22px);top:calc(var(--st) + 52px);margin:0}#menu header{gap:10px}#ficha{width:min(420px,46vw);margin:auto calc(-14px - var(--sr)) 0 auto;border-radius:24px 0 0 0;padding-top:12px}.fx{margin-bottom:8px;gap:8px 14px}.gr{min-height:52px}#recorde{margin-top:9px}.st1{top:auto;bottom:22px}#prox{right:auto;left:calc(var(--sl) + 78px)}#abas button{min-height:48px;font-size:14px}#faixa{top:16%}#textos{top:30%}.pc,.of{width:min(620px,100%)}.ct{min-height:140px}}
 @media(max-width:350px){.st{grid-template-columns:70px 1fr}.cartas{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+#normal{min-height:44px;padding:0 14px;margin-left:8px;border-radius:12px;background:#fff}#folha .seg button{padding:0 10px}
+#menu header{position:relative;z-index:2}#menu h1{pointer-events:none}

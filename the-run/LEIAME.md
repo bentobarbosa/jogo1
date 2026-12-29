@@ -8,7 +8,7 @@ Jogo em 3D de fugir da polícia. Funciona sem internet quando instalado na Tela 
 - `js/jogo.js`: polícia, poderes, moedas, oficina, pontos e câmera
 - `js/telas.js`, `index.html`, `estilo.css`: menus e painel
 - `js/guarda.js`: progresso salvo. `js/som.js`: sons. `js/efeitos.js`: fumaça e explosões
-- `sw.js`: guarda o jogo para abrir sem internet. **A cada versão nova, mude `therun-1` para `therun-2` e assim por diante.**
+- `sw.js`: guarda o jogo para abrir sem internet. **A cada versão nova, mude `therun-2` para `therun-3` e assim por diante.**
 - `testes/`: motorista automático (`bot.js`) e testes
 
 Abrir no computador: `python3 -m http.server` nesta pasta e `http://localhost:8000`.

@@ -1,5 +1,5 @@
 // Menus, garagem, sorteio, missões, mapas e o painel durante a fuga
-import {D,salva,codigo,carrega} from './guarda.js';
+import {D,salva,codigo,carrega,teste,modoTeste} from './guarda.js';
 import {CARROS,RARIDADES,CLASSES,CARTAS,MAPAS,MELHORIAS,NIVEL_MAX,ESTRELAS_MAX,custoMel,PRECO,CHANCES,GARANTE,PODERES,novaMissao,textoMissao} from './dados.js';
 import {ic} from './icones.js';
 import * as G from './jogo.js';
@@ -16,7 +16,7 @@ function ficha(id){const s=G.specDe(id);return barra('Vida',s.vi,460)+barra('Vel
 function pintaMenu(){const c=G.acha(D.carro),r=RARIDADES[c.r];$('#mo').innerHTML=ic('moeda')+int(D.moedas);$('#fnome').textContent=c.n;
  $('#fsel').innerHTML=`<span class="rar" style="--r:${r.c}">${r.n}</span><span>${CLASSES[c.k].n}</span>${D.estr[c.id]?`<span class="es">${estrelas(D.estr[c.id],D.estr[c.id])}</span>`:''}${c.agua?ic('onda','po'):''}${c.voa?ic('asa','po'):''}`;
  $('#fst').innerHTML=ficha(c.id);$('#fp').textContent=c.p;const m=MAPAS.find(m=>m.id==D.mapa);$('#onde').textContent=m.n;
- const rec=D.rec[D.mapa];$('#recorde').textContent=rec?'Recorde: '+int(rec)+' pontos':'Segure um lado da tela para virar';
+ const rec=D.rec[D.mapa];$('#recorde').innerHTML=teste?'Modo teste: tudo liberado <button id="normal">Jogar normal</button>':rec?'Recorde: '+int(rec)+' pontos':'Segure um lado da tela para virar';
  $('#menu').classList.toggle('um',D.carros.length<2);
  const b=[['garagem','carro','Garagem',podeMelhorar()],['sorteio','dado','Sorteio',D.moedas>=PRECO],['missoes','alvo','Missões',D.miss.some(m=>m.ok)],['mapas','mapa','Mapas',MAPAS.some(m=>m.coroas&&D.coroas>=m.coroas&&!D.visto[m.id])]];
  $('#abas').innerHTML=b.map(([k,i,n,p])=>`<button data-f="${k}">${ic(i)}<span>${n}</span>${p?'<em></em>':''}</button>`).join('')}
@@ -36,7 +36,7 @@ function pintaFolha(){const k=folha;if(!k)return;$('#ftit').textContent=TIT[k];$
  if(k=='missoes')h=`<p class="nota">Cada missão cumprida dá moedas e um troféu. Os troféus abrem mapas novos.</p>`+D.miss.map((m,i)=>missao(m,i)).join('')+`<h4>Sua história</h4><div class="nums"><div><b>${int(D.fugas)}</b>fugas</div><div><b>${int(D.destr)}</b>viaturas destruídas</div><div><b>${D.carros.length}</b>veículos</div></div>`;
  if(k=='mapas')h=MAPAS.map(m=>{const a=D.coroas>=m.coroas;if(a&&m.coroas)D.visto[m.id]=1;return`<button class="mapa m-${m.id} ${D.mapa==m.id?'at':''}" data-mapa="${m.id}" ${a?'':'disabled'}><b>${m.n}</b><span>${m.d}</span><em>${a?`Moedas ×${String(m.mult).replace('.',',')}${D.rec[m.id]?' · Recorde '+int(D.rec[m.id]):''}`:`${ic('trofeu')} Abre com ${m.coroas} troféus (você tem ${D.coroas})`}</em></button>`}).join('');
  if(k=='ajustes'){const op=(id,n,l)=>`<div class="linha"><div><b>${n}</b></div><div class="seg">${l.map((t,i)=>`<button data-op="${id}" data-v="${i}" class="${D[id]==i?'on':''}">${t}</button>`).join('')}</div></div>`;
-  h=op('giro','Jeito de virar',['Lento','Normal','Rápido'])+op('camera','Câmera',['Do alto','Atrás do carro'])+op('som','Sons',['Não','Sim'])+op('musica','Música',['Não','Sim'])+`<h4>Levar seu progresso para outro lugar</h4><p class="nota">O jogo salva neste aparelho. Para continuar em outro lugar, copie o código daqui e cole lá.</p><div class="linha dois"><button class="cp" id="copia">Copiar meu código</button><button class="cp" id="cola">Usar o código</button></div><textarea id="cod" rows="3" placeholder="Cole um código aqui" aria-label="Código do progresso"></textarea><p id="cmsg" class="nota" role="status"></p>${window.instala?window.instala():''}`}
+  h=op('giro','Jeito de virar',['Lento','Normal','Rápido'])+op('camera','Câmera',['Do alto','Atrás do carro'])+op('som','Sons',['Não','Sim'])+op('musica','Música',['Não','Sim'])+(teste?op('ini','Começar com estrelas',['1','2','3','4','5','6']):'')+`<h4>Modo teste</h4><p class="nota">Libera os ${CARROS.length} veículos, todos os mapas e 1 milhão de moedas. Seu progresso normal fica guardado à parte.</p><button class="cl" id="modo">${teste?'Voltar ao jogo normal':'Ligar o modo teste'}</button><h4>Levar seu progresso para outro lugar</h4><p class="nota">O jogo salva neste aparelho. Para continuar em outro lugar, copie o código daqui e cole lá.</p><div class="linha dois"><button class="cp" id="copia">Copiar meu código</button><button class="cp" id="cola">Usar o código</button></div><textarea id="cod" rows="3" placeholder="Cole um código aqui" aria-label="Código do progresso"></textarea><p id="cmsg" class="nota" role="status"></p>${window.instala?window.instala():''}`}
  $('#fcorpo').innerHTML=h;fotos($('#fcorpo'))}
 export const repinta=k=>{if(folha==k&&!$('#cod').value)pintaFolha()};
 function missao(m,i){return`<div class="linha mi ${m.ok?'ok':''}">${ic(m.ok?'trofeu':'alvo','g')}<div><b>${textoMissao(m)}</b><i class="pb"><s style="width:${lim(m.f/m.q*100,0,100)}%"></s></i><small>${int(Math.min(m.f,m.q))} de ${int(m.q)}</small></div>${i===undefined?'':`<button class="cp" data-miss="${i}" ${m.ok?'':'disabled'}>${ic('moeda')}${int(m.premio)}</button>`}</div>`}
@@ -83,6 +83,7 @@ function volta(){mostra('#pausa',0);J.modo='corre';J.inv=Math.max(J.inv,1)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Som.liga();const d=b.dataset;
  if(b.id!='voar')Som.toca('clique');
  if(d.f)abre(d.f);else if(b.id=='fugir'){D.visto.jogou=1;G.V.g.visible=false;G.comeca()}else if(b.id=='ant')troca(-1);else if(b.id=='prox')troca(1);else if(b.id=='engre')abre('ajustes');
+ else if(b.id=='modo'||b.id=='normal'){modoTeste(!teste);verCarro=D.carro;menu()}
  else if(b.id=='fecha'){if(sorteando)return;folha='';mostra('#folha',0);G.vitrine(D.carro);pintaMenu()}
  else if(b.id=='girar')gira();else if(d.fi!==undefined){filtro=+d.fi;pintaFolha()}
  else if(d.usa){verCarro=D.carro=d.usa;salva();G.vitrine(D.carro);pintaFolha();pintaMenu();$('#fcorpo').scrollTo({top:0,behavior:'smooth'})}
