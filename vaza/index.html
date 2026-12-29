@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vaza!</title>
+<meta name="claude:search" content="Jogo de fuga da polícia em 3D para celular, visto do alto, parecido com jogos de perseguição de carro. A pessoa segura um lado da tela para virar, pega moedas, turbos e poderes, e foge de viaturas, tanques, barcos e helicópteros. Tem 50 veículos em 7 raridades, sorteio com moedas do jogo, melhorias, missões e 5 mapas.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffd21f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Vaza!"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icone.png"><link rel="icon" href="icone.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="tela"></canvas>
+<div id="abre"><b>Vaza!</b></div>
+<main id="menu" hidden>
+ <header><div id="mo" class="pil"></div><button id="engre" class="rd" aria-label="Ajustes"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h2v5H4zM3 10h4v4H3zM4 15h2v5H4zM11 4h2v9h-2zM10 14h4v4h-4zM11 19h2v1h-2zM18 4h2v2h-2zM17 7h4v4h-4zM18 12h2v8h-2z"/></svg></button></header>
+ <h1>Vaza!</h1>
+ <button id="ant" class="rd st1" aria-label="Carro anterior"><svg class="ic" viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z"/></svg></button><button id="prox" class="rd st1" aria-label="Próximo carro"><svg class="ic" viewBox="0 0 24 24"><path d="M8 3l10 9-10 9z"/></svg></button>
+ <section id="ficha"><div class="fx"><div><h2 id="fnome"></h2><div id="fsel"></div><p id="fp"></p></div><div id="fst"></div></div>
+ <button id="fugir" class="gr">Fugir<small id="onde"></small></button><p id="recorde"></p><nav id="abas"></nav></section>
+</main>
+<div id="hud" hidden>
+ <div id="zona"><i id="le"></i><i id="ld"></i></div>
+ <div class="e1"><div id="pts">0</div><div id="estr"></div><div id="vida"><b></b><span><svg class="ic" viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg><em id="vn"></em></span></div><div id="combo"></div></div>
+ <div class="e2"><div class="l"><div class="pil"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg><span id="hm">0</span></div><button id="pausar" class="rd" aria-label="Pausar"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button></div><canvas id="mini" width="96" height="96"></canvas><div id="ofd" hidden></div></div>
+ <div id="faixa" hidden></div><div id="textos"></div><div id="preso" hidden><b></b><span>Te cercaram! Saia daí!</span></div>
+ <div id="dica">Segure um lado da tela para virar.<br>Os dois lados juntos: freio e ré.</div>
+ <button id="voar" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M12 21 9 15 1 13V4l9 4 2-6 2 6 9-4v9l-8 2z"/></svg>Voar</button><div id="dor"></div>
+</div>
+<div id="oficina" class="cap" hidden></div><div id="fim" class="cap" hidden></div>
+<div id="pausa" class="cap" hidden><div class="fi"><h2>Pausa</h2><div class="bt"><button class="gr" id="voltar">Continuar</button><button class="cl" id="desiste">Encerrar a fuga</button></div></div></div>
+<div id="folha" hidden><header><button id="fecha" class="rd" aria-label="Voltar"><svg class="ic" viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z"/></svg></button><h2 id="ftit"></h2><div id="fmo" class="pil"></div></header><div id="fcorpo"></div></div>
+<div id="premio" hidden></div>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>
