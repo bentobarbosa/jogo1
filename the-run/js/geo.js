@@ -18,7 +18,9 @@ export const QUEIMADO=prepara(new T.MeshLambertMaterial({vertexColors:true,color
 const G={cx:new T.BoxGeometry(1,1,1).toNonIndexed()},cor=new T.Color(),m4=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),p3=new T.Vector3(),s3=new T.Vector3();
 const guarda=(k,f)=>{if(!G[k]){const g=f();G[k]=g.index?g.toNonIndexed():g}return G[k]};
 export class Peca{
-  constructor(rnd=Math.random){this.p=[];this.c=[];this.l=[];this.r=rnd;this.o=[0,0,0,0,1]}
+  constructor(rnd=Math.random){this.p=[];this.c=[];this.l=[];this.r=rnd;this.o=[0,0,0,0,1];this.ao=0}
+  // base mais escura e topo mais claro dá volume sem pesar
+  som(y){return this.ao?1-this.ao+this.ao*1.25*Math.min(1,Math.max(0,y)/6):1}
   em(x=0,y=0,z=0,giro=0,esc=1){this.o=[x,y,z,giro,esc];return this}
   add(g,c,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,luz=0){
     const [ox,oy,oz,og,oe]=this.o;
@@ -26,7 +28,7 @@ export class Peca{
     const cs=Math.cos(og),sn=Math.sin(og),a=g.attributes.position;
     cor.set(c);const j=luz?1:1+(this.r()-.5)*.09,R=cor.r*j,B=cor.b*j,V=cor.g*j;
     for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m4).multiplyScalar(oe);
-      this.p.push(v.x*cs+v.z*sn+ox,v.y+oy,-v.x*sn+v.z*cs+oz);this.c.push(R,V,B);this.l.push(luz)}
+      this.p.push(v.x*cs+v.z*sn+ox,v.y+oy,-v.x*sn+v.z*cs+oz);{const k=luz?1:this.som(v.y+oy);this.c.push(R*k,V*k,B*k)}this.l.push(luz)}
     return this}
   cx(c,w,h,d,x=0,y=0,z=0,rx,ry,rz,luz){return this.add(G.cx,c,x,y,z,w,h,d,rx,ry,rz,luz)}
   cil(c,r,h,x=0,y=0,z=0,o={}){const n=o.n||10,t=o.t??1;return this.add(guarda('c'+n+'_'+t,()=>new T.CylinderGeometry(t,1,1,n)),c,x,y,z,r,h,o.rz2||r,o.rx,o.ry,o.rz,o.luz)}
@@ -35,7 +37,7 @@ export class Peca{
   roda(c,r,h,x,y,z,o={}){return this.cil(c,r,h,x,y,z,{n:12,...o,rz:Math.PI/2})}
   cone(c,r,h,x,y,z,o={}){return this.add(guarda('k'+(o.n||7),()=>new T.ConeGeometry(1,1,o.n||7)),c,x,y,z,r,h,o.r2||r,o.rx,o.ry,o.rz,o.luz)}
   bola(c,r,x,y,z,o={}){return this.add(guarda('b'+(o.d??1),()=>new T.IcosahedronGeometry(1,o.d??1)),c,x,y,z,r,r*(o.sy??1),r*(o.sz??1),o.rx,o.ry,o.rz,o.luz)}
-  tri(c,a,b,d,luz=0){cor.set(c);for(const q of[a,b,d]){this.p.push(...q);this.c.push(cor.r,cor.g,cor.b);this.l.push(luz)}return this}
+  tri(c,a,b,d,luz=0){cor.set(c);for(const q of[a,b,d]){const k=luz?1:this.som(q[1]);this.p.push(...q);this.c.push(cor.r*k,cor.g*k,cor.b*k);this.l.push(luz)}return this}
   // Casco: um desenho de lado (pontos z,y) que vira carroceria, mais estreita em cima
   casco(c,pts,lb,lt,luz=0){
     let ar=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];ar+=a[0]*b[1]-b[0]*a[1]}

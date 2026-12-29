@@ -1,1 +1,1 @@
-{"name":"The Run","short_name":"The Run","lang":"pt-BR","start_url":"./","scope":"./","display":"fullscreen","background_color":"#ffd21f","theme_color":"#ffd21f","icons":[{"src":"icone.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{"name":"The Run","short_name":"The Run","lang":"pt-BR","start_url":"./","scope":"./","orientation":"landscape","display":"fullscreen","background_color":"#ffd21f","theme_color":"#ffd21f","icons":[{"src":"icone.png","sizes":"512x512","type":"image/png","purpose":"any"}]}

@@ -63,11 +63,11 @@ const L=[
  {id:'libelula',n:'Moto Libélula',r:6,k:'moto',p:'Moto que voa por 6 segundos',voa:6}];
 export const CARROS=L.map(c=>{const t=c.r,k=CLASSES[c.k];return{vm:(24.5+t*1.75)*k.vm,ac:(17+t*2.2)*k.ac,cv:(2.75+t*.13)*k.cv,ad:(4+t*.28)*k.ad,ma:(1+t*.14)*k.ma,vi:Math.round((95+t*27)*k.vi),...c}});
 export const MAPAS=[
- {id:'cidade',n:'Baía do Sol',coroas:0,mult:1,d:'Prédios, praia, rio e muitos atalhos'},
- {id:'deserto',n:'Poeira Vermelha',coroas:3,mult:1.25,d:'Pedras, rampas e pista escorregadia'},
- {id:'neve',n:'Serra Gelada',coroas:8,mult:1.5,d:'Neve no chão: o carro derrapa mais'},
- {id:'noite',n:'Porto Neon',coroas:15,mult:1.8,d:'De noite, cheio de contêineres'},
- {id:'lua',n:'Base Lunar',coroas:25,mult:2.3,d:'Pouca gravidade, pulos enormes'},
+ {id:'neve',n:'Serra Gelada',coroas:0,mult:1,d:'Vila com neve, luzes e muitas casas'},
+ {id:'cidade',n:'Baía do Sol',coroas:0,mult:1.1,d:'Prédios, praia, rio e muitos atalhos'},
+ {id:'deserto',n:'Poeira Vermelha',coroas:4,mult:1.3,d:'Pedras, rampas e pista escorregadia'},
+ {id:'noite',n:'Porto Neon',coroas:10,mult:1.7,d:'De noite, cheio de contêineres'},
+ {id:'lua',n:'Base Lunar',coroas:18,mult:2.2,d:'Pouca gravidade, pulos enormes'},
 ];
 // Sorteio da garagem: preço em moedas do jogo e chance de cada raridade (soma 100)
 export const PRECO=1000,CHANCES=[40,26,16,10,5,2.2,.8],GARANTE=15;
@@ -98,15 +98,15 @@ export const CARTAS=[
  {id:'fantasma',n:'Bico de aríete',d:'Bater de frente não machuca você',i:'soco',r:3,max:1},
 ];
 export const PODERES={
- turbo:{n:'Turbo!',i:'fogo'},conserto:{n:'Conserto!',i:'chave'},escudo:{n:'Escudo!',i:'escudo'},ima:{n:'Super ímã!',i:'ima'},
- pulso:{n:'Pulso elétrico!',i:'raio'},gigante:{n:'Gigante!',i:'soco'},foguetes:{n:'Foguetes!',i:'bomba'},chuva:{n:'Chuva de moedas!',i:'moeda'}};
+ pneu:{n:'Pneu novo e conserto!',nome:'pneu novo',i:'pneu'},ima:{n:'Super ímã!',nome:'ímã',i:'ima'},soco:{n:'Força total!',nome:'soco',i:'soco'},mola:{n:'Pulo!',nome:'mola',i:'mola'},
+ turbo:{n:'Turbo!',i:'fogo'},escudo:{n:'Escudo!',i:'escudo'},pulso:{n:'Pulso elétrico!',i:'raio'},foguetes:{n:'Foguetes!',i:'bomba'},chuva:{n:'Chuva de moedas!',i:'moeda'}};
 // Missões: {q} vira a quantidade. uma: precisa ser numa fuga só.
 export const MISSOES=[
  {k:'tempo',t:'Fuja por {q} segundos numa fuga só',b:45,p:15,uma:1},{k:'destr',t:'Destrua {q} viaturas',b:5,p:4},
  {k:'moedas',t:'Pegue {q} moedas',b:60,p:45},{k:'quebra',t:'Quebre {q} coisas na rua',b:25,p:18},
  {k:'ar',t:'Dê {q} pulos com o carro',b:3,p:2},{k:'triz',t:'Passe raspando em {q} carros',b:6,p:5},
  {k:'ofic',t:'Chegue a {q} oficinas',b:2,p:1},{k:'derr',t:'Derrape por {q} segundos',b:15,p:10},
- {k:'caixa',t:'Pegue {q} caixas de poder',b:4,p:3},{k:'pontos',t:'Faça {q} pontos numa fuga só',b:1500,p:900,uma:1},
+ {k:'caixa',t:'Pegue {q} caixas de poder',b:4,p:3},{k:'pontos',t:'Faça {q} pontos numa fuga só',b:120,p:40,uma:1},{k:'assalto',t:'Complete {q} assaltos',b:1,p:.5},
  {k:'estr',t:'Chegue a {q} estrelas de procurado',b:3,p:.34,uma:1,teto:6}];
 export function novaMissao(n,usadas){const l=MISSOES.filter(m=>!usadas.includes(m.k)&&!(m.k=='estr'&&n>9)),m=n<3?MISSOES[[0,3,1][n]]:l[Math.floor(Math.random()*l.length)];
   let q=Math.round(m.b+m.p*Math.min(n,40)*.6);if(m.teto)q=Math.min(m.teto,q);if(q>200)q=Math.round(q/50)*50;return{k:m.k,q,f:0,uma:m.uma||0,premio:60+Math.min(n,60)*22}}
